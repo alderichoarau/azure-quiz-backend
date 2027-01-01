@@ -75,51 +75,13 @@ public class QuizSessionService {
                         .findById(request.personId())
                         .orElseThrow(
                                 () -> new ResourceNotFoundException("Person not found: " + request.personId()));
-        QuizModule module = null;
-        Certification certification;
-        List<Question> questions;
-
-        if (request.mode() == QuizMode.MODULE) {
-            if (request.moduleId() == null) {
-                throw new InvalidQuizRequestException("moduleId is required for MODULE mode");
-            }
-            module =
-                    moduleRepository
-                            .findById(request.moduleId())
-                            .orElseThrow(
-                                    () -> new ResourceNotFoundException("Module not found: " + request.moduleId()));
-            certification = module.getCertification();
-            long available = questionRepository.countByModuleIdAndActiveTrue(module.getId());
-            if (available == 0) {
-                throw new InvalidQuizRequestException(
-                        "No active questions available for module " + module.getCode());
-            }
-            int count =
-                    request.questionCount() != null
-                            ? Math.min(request.questionCount(), (int) available)
-                            : (int) available;
-            questions = questionRepository.findRandomActiveByModule(module.getId(), count);
-        } else {
-            if (request.certificationId() == null) {
-                throw new InvalidQuizRequestException("certificationId is required for EXAM mode");
-            }
-            certification =
-                    certificationRepository
-                            .findById(request.certificationId())
-                            .orElseThrow(
-                                    () ->
-                                            new ResourceNotFoundException(
-                                                    "Certification not found: " + request.certificationId()));
-            int count =
-                    request.questionCount() != null
-                            ? request.questionCount()
-                            : DEFAULT_EXAM_QUESTION_COUNT;
-            questions = questionRepository.findRandomActiveByCertification(certification.getId(), count);
-            if (questions.isEmpty()) {
-                throw new InvalidQuizRequestException(
-                        "No active questions available for certification " + certification.getCode());
-            }
-        }
+        QuestionSelection selection =
+                request.mode() == QuizMode.MODULE
+                        ? selectFromModule(request)
+                        : selectFromCertification(request);
+        Certification certification = selection.certification();
+        QuizModule module = selection.module();
+        List<Question> questions = selection.questions();
 
         QuizSession session =
                 QuizSession.builder()
@@ -158,6 +120,56 @@ public class QuizSessionService {
                 certification.getId(),
                 module != null ? module.getId() : null,
                 questionDtos);
+    }
+
+    /** What a session is made of; {@code module} is null in EXAM mode. */
+    private record QuestionSelection(
+            Certification certification, QuizModule module, List<Question> questions) {}
+
+    private QuestionSelection selectFromModule(CreateQuizSessionRequest request) {
+        if (request.moduleId() == null) {
+            throw new InvalidQuizRequestException("moduleId is required for MODULE mode");
+        }
+        QuizModule module =
+                moduleRepository
+                        .findById(request.moduleId())
+                        .orElseThrow(
+                                () -> new ResourceNotFoundException("Module not found: " + request.moduleId()));
+        long available = questionRepository.countByModuleIdAndActiveTrue(module.getId());
+        if (available == 0) {
+            throw new InvalidQuizRequestException(
+                    "No active questions available for module " + module.getCode());
+        }
+        int count =
+                request.questionCount() != null
+                        ? Math.min(request.questionCount(), (int) available)
+                        : (int) available;
+        return new QuestionSelection(
+                module.getCertification(),
+                module,
+                questionRepository.findRandomActiveByModule(module.getId(), count));
+    }
+
+    private QuestionSelection selectFromCertification(CreateQuizSessionRequest request) {
+        if (request.certificationId() == null) {
+            throw new InvalidQuizRequestException("certificationId is required for EXAM mode");
+        }
+        Certification certification =
+                certificationRepository
+                        .findById(request.certificationId())
+                        .orElseThrow(
+                                () ->
+                                        new ResourceNotFoundException(
+                                                "Certification not found: " + request.certificationId()));
+        int count =
+                request.questionCount() != null ? request.questionCount() : DEFAULT_EXAM_QUESTION_COUNT;
+        List<Question> questions =
+                questionRepository.findRandomActiveByCertification(certification.getId(), count);
+        if (questions.isEmpty()) {
+            throw new InvalidQuizRequestException(
+                    "No active questions available for certification " + certification.getCode());
+        }
+        return new QuestionSelection(certification, null, questions);
     }
 
     public AnswerResultDto submitAnswer(

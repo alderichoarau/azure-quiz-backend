@@ -54,14 +54,13 @@ class AdminStatsServiceTest {
         assertThat(alicesStats.globalSuccessRate()).isCloseTo(66.67, within(0.01));
 
         List<ModuleSuccessRateDto> byModule = alicesStats.byModule();
-        assertThat(byModule).hasSize(2);
         assertThat(byModule)
+                .hasSize(2)
                 .anySatisfy(
                         m -> {
                             assertThat(m.moduleTitle()).isEqualTo("Cloud concepts");
                             assertThat(m.successRate()).isCloseTo(75.0, within(0.01));
-                        });
-        assertThat(byModule)
+                        })
                 .anySatisfy(
                         m -> {
                             assertThat(m.moduleId()).isNull();

@@ -163,9 +163,9 @@ class QuizSessionServiceTest {
         UUID sessionId = UUID.randomUUID();
         UUID questionId = UUID.randomUUID();
         when(quizSessionRepository.findById(sessionId)).thenReturn(Optional.empty());
+        SubmitAnswerRequest request = new SubmitAnswerRequest(List.of());
 
-        assertThatThrownBy(
-                        () -> service.submitAnswer(sessionId, questionId, new SubmitAnswerRequest(List.of())))
+        assertThatThrownBy(() -> service.submitAnswer(sessionId, questionId, request))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
 
@@ -177,11 +177,9 @@ class QuizSessionServiceTest {
                 .thenReturn(Optional.of(QuizSession.builder().id(sessionId).build()));
         when(quizSessionQuestionRepository.findBySessionIdAndQuestionId(sessionId, questionId))
                 .thenReturn(Optional.empty());
+        SubmitAnswerRequest request = new SubmitAnswerRequest(List.of(UUID.randomUUID()));
 
-        assertThatThrownBy(
-                        () ->
-                                service.submitAnswer(
-                                        sessionId, questionId, new SubmitAnswerRequest(List.of(UUID.randomUUID()))))
+        assertThatThrownBy(() -> service.submitAnswer(sessionId, questionId, request))
                 .isInstanceOf(InvalidQuizRequestException.class);
     }
 

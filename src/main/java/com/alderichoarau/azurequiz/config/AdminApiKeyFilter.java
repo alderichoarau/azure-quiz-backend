@@ -32,7 +32,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class AdminApiKeyFilter extends OncePerRequestFilter {
 
     private static final String HEADER_NAME = "X-Admin-Key";
-    private static final String ADMIN_PATH_PREFIX = "/api/admin/";
 
     @Value("${app.security.admin-key:}")
     private String expectedAdminKey;
@@ -42,7 +41,7 @@ public class AdminApiKeyFilter extends OncePerRequestFilter {
             HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
         boolean disabled = !StringUtils.hasText(expectedAdminKey);
-        boolean isAdminPath = request.getRequestURI().startsWith(ADMIN_PATH_PREFIX);
+        boolean isAdminPath = request.getRequestURI().startsWith("/api/admin/");
         boolean isPreflight = "OPTIONS".equalsIgnoreCase(request.getMethod());
 
         if (disabled || !isAdminPath || isPreflight) {

@@ -39,7 +39,7 @@ public class QuestionImageStorageService {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             questionImagesContainerClient.getBlobClient(blobName).downloadStream(out);
             return out.toByteArray();
-        } catch (BlobStorageException e) {
+        } catch (BlobStorageException _) {
             throw new ResourceNotFoundException("Image not found: " + blobName);
         }
     }

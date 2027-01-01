@@ -51,7 +51,7 @@ public class QuizResultExportService {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             resultsContainerClient.getBlobClient(blobName).downloadStream(out);
             return out.toByteArray();
-        } catch (BlobStorageException e) {
+        } catch (BlobStorageException _) {
             throw new ResourceNotFoundException("No exported result found for session: " + sessionId);
         }
     }

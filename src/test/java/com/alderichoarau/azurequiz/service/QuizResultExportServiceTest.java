@@ -1,6 +1,7 @@
 package com.alderichoarau.azurequiz.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -63,8 +64,8 @@ class QuizResultExportServiceTest {
                 .upload(any(), anyLong(), eq(true));
 
         // A Storage outage must never break the quiz flow -- see the service's own javadoc.
-        // Reaching this line without an exception propagating out is the assertion.
-        service.export(result);
+        assertThatCode(() -> service.export(result)).doesNotThrowAnyException();
+        verify(blobClient).upload(any(), anyLong(), eq(true));
     }
 
     @Test

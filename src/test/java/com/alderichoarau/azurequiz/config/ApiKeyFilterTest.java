@@ -9,6 +9,8 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import java.io.IOException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -35,34 +37,17 @@ class ApiKeyFilterTest {
         }
     }
 
-    @Test
-    void noApiKeyConfigured_isNoOp() throws ServletException, IOException {
-        ApiKeyFilter filter = filterWithKey("");
-        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/certifications");
-        MockHttpServletResponse response = new MockHttpServletResponse();
-        FilterChain chain = mock(FilterChain.class);
-
-        doFilter(filter, request, response, chain);
-
-        verify(chain).doFilter(request, response);
-    }
-
-    @Test
-    void nonApiPath_bypassesTheCheckEvenWithoutAValidKey() throws ServletException, IOException {
-        ApiKeyFilter filter = filterWithKey("secret-key");
-        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/actuator/health");
-        MockHttpServletResponse response = new MockHttpServletResponse();
-        FilterChain chain = mock(FilterChain.class);
-
-        doFilter(filter, request, response, chain);
-
-        verify(chain).doFilter(request, response);
-    }
-
-    @Test
-    void preflightRequest_bypassesTheCheck() throws ServletException, IOException {
-        ApiKeyFilter filter = filterWithKey("secret-key");
-        MockHttpServletRequest request = new MockHttpServletRequest("OPTIONS", "/api/certifications");
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({
+        "no key configured, '', GET, /api/certifications",
+        "path outside the API, secret-key, GET, /actuator/health",
+        "preflight, secret-key, OPTIONS, /api/certifications"
+    })
+    void requestOutsideTheCheck_continuesTheChainWithoutAKey(
+            String reason, String configuredKey, String method, String path)
+            throws ServletException, IOException {
+        ApiKeyFilter filter = filterWithKey(configuredKey);
+        MockHttpServletRequest request = new MockHttpServletRequest(method, path);
         MockHttpServletResponse response = new MockHttpServletResponse();
         FilterChain chain = mock(FilterChain.class);
 

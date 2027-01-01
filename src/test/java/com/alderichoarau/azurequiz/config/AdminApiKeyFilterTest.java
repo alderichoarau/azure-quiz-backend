@@ -9,6 +9,8 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import java.io.IOException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -33,34 +35,18 @@ class AdminApiKeyFilterTest {
         }
     }
 
-    @Test
-    void noAdminKeyConfigured_isNoOp() throws ServletException, IOException {
-        AdminApiKeyFilter filter = filterWithKey("");
-        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/admin/certifications");
-        MockHttpServletResponse response = new MockHttpServletResponse();
-        FilterChain chain = mock(FilterChain.class);
-
-        doFilter(filter, request, response, chain);
-
-        verify(chain).doFilter(request, response);
-    }
-
-    @Test
-    void nonAdminApiPath_bypassesTheCheckEvenWithoutAValidKey() throws ServletException, IOException {
-        AdminApiKeyFilter filter = filterWithKey("admin-secret");
-        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/certifications");
-        MockHttpServletResponse response = new MockHttpServletResponse();
-        FilterChain chain = mock(FilterChain.class);
-
-        doFilter(filter, request, response, chain);
-
-        verify(chain).doFilter(request, response);
-    }
-
-    @Test
-    void preflightRequest_bypassesTheCheck() throws ServletException, IOException {
-        AdminApiKeyFilter filter = filterWithKey("admin-secret");
-        MockHttpServletRequest request = new MockHttpServletRequest("OPTIONS", "/api/admin/certifications");
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({
+        "no admin key configured, '', POST, /api/admin/certifications",
+        "read outside admin, admin-secret, GET, /api/certifications",
+        "write outside admin, admin-secret, POST, /api/quiz-sessions",
+        "preflight, admin-secret, OPTIONS, /api/admin/certifications"
+    })
+    void requestOutsideTheCheck_continuesTheChainWithoutAKey(
+            String reason, String configuredKey, String method, String path)
+            throws ServletException, IOException {
+        AdminApiKeyFilter filter = filterWithKey(configuredKey);
+        MockHttpServletRequest request = new MockHttpServletRequest(method, path);
         MockHttpServletResponse response = new MockHttpServletResponse();
         FilterChain chain = mock(FilterChain.class);
 
@@ -101,18 +87,6 @@ class AdminApiKeyFilterTest {
         AdminApiKeyFilter filter = filterWithKey("admin-secret");
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/admin/certifications");
         request.addHeader("X-Admin-Key", "admin-secret");
-        MockHttpServletResponse response = new MockHttpServletResponse();
-        FilterChain chain = mock(FilterChain.class);
-
-        doFilter(filter, request, response, chain);
-
-        verify(chain).doFilter(request, response);
-    }
-
-    @Test
-    void regularApiPath_notUnderAdmin_isNotGatedByAdminKeyEvenWhenConfigured() throws ServletException, IOException {
-        AdminApiKeyFilter filter = filterWithKey("admin-secret");
-        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/quiz-sessions");
         MockHttpServletResponse response = new MockHttpServletResponse();
         FilterChain chain = mock(FilterChain.class);
 

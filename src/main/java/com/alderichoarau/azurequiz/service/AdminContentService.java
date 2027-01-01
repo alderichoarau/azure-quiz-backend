@@ -194,10 +194,7 @@ public class AdminContentService {
 
     @Transactional(readOnly = true)
     public AdminQuestionDetailDto getQuestion(UUID questionId) {
-        Question question =
-                questionRepository
-                        .findById(questionId)
-                        .orElseThrow(() -> new ResourceNotFoundException("Question not found: " + questionId));
+        Question question = findQuestion(questionId);
         List<AdminAnswerOptionDto> options =
                 answerOptionRepository.findByQuestionIdOrderByPositionAsc(questionId).stream()
                         .map(o -> new AdminAnswerOptionDto(o.getId(), o.getLabel(), o.isCorrect()))
@@ -215,14 +212,17 @@ public class AdminContentService {
                 contentBlocks);
     }
 
+    private Question findQuestion(UUID questionId) {
+        return questionRepository
+                .findById(questionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Question not found: " + questionId));
+    }
+
     // No cache eviction: ModuleSummaryDto (the only thing "modules" caches) doesn't carry any
     // per-question content — editing a question's text/images/options doesn't change it.
     public QuestionCreatedDto updateQuestion(
             UUID questionId, CreateQuestionRequest request, List<MultipartFile> images) {
-        Question question =
-                questionRepository
-                        .findById(questionId)
-                        .orElseThrow(() -> new ResourceNotFoundException("Question not found: " + questionId));
+        Question question = findQuestion(questionId);
 
         long correctCount = request.options().stream().filter(CreateAnswerOptionRequest::correct).count();
         if (correctCount == 0) {
@@ -282,10 +282,7 @@ public class AdminContentService {
     // just lost one from its active questionCount.
     @CacheEvict(value = "modules", key = "#result")
     public UUID deleteQuestion(UUID questionId) {
-        Question question =
-                questionRepository
-                        .findById(questionId)
-                        .orElseThrow(() -> new ResourceNotFoundException("Question not found: " + questionId));
+        Question question = findQuestion(questionId);
         question.setActive(false);
         questionRepository.save(question);
         log.info("Admin deleted (deactivated) question {} in module {}", questionId, question.getModule().getCode());

@@ -57,7 +57,9 @@ class PersonServiceTest {
     void createPerson_duplicateName_throwsInvalidRequest() {
         when(personRepository.existsByNameIgnoreCase("Alice")).thenReturn(true);
 
-        assertThatThrownBy(() -> service.createPerson(new CreatePersonRequest("Alice")))
+        CreatePersonRequest request = new CreatePersonRequest("Alice");
+
+        assertThatThrownBy(() -> service.createPerson(request))
                 .isInstanceOf(InvalidQuizRequestException.class);
     }
 

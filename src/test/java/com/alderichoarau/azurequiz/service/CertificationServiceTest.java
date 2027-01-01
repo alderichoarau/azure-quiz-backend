@@ -63,7 +63,7 @@ class CertificationServiceTest {
         assertThat(result.get(0).code()).isEqualTo("AZ-900");
         assertThat(result.get(0).moduleCount()).isEqualTo(1);
         assertThat(result.get(1).id()).isEqualTo(az104Id);
-        assertThat(result.get(1).moduleCount()).isEqualTo(0);
+        assertThat(result.get(1).moduleCount()).isZero();
     }
 
     @Test
