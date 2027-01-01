@@ -4,7 +4,7 @@ Spring Boot REST API for the Microsoft Azure certifications revision app (AZ-900
 certifications need no schema change, see "Data model" below).
 
 ![Java](https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1.1-6DB33F?logo=springboot&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2.1-6DB33F?logo=springboot&logoColor=white)
 ![Maven](https://img.shields.io/badge/Maven-C71A36?logo=apachemaven&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-DC382D?logo=redis&logoColor=white)
@@ -52,7 +52,7 @@ Issues and pull requests should be opened on GitHub.
 
 ## Stack
 
-- Java 25, Spring Boot 4.1.x, Maven
+- Java 25, Spring Boot 4.2.x, Maven
 - Spring Web, Spring Data JPA, PostgreSQL, Flyway, Bean Validation, Lombok, Actuator
 - Spring Data Redis (cache — see "Running locally" below)
 - Spring Cloud Azure Storage Blob (quiz result export — see "Running locally" below)
