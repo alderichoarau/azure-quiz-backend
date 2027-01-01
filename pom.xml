@@ -19,8 +19,9 @@
 		<java.version>25</java.version>
 		<springdoc-openapi.version>3.3.1</springdoc-openapi.version>
 		<jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
+		<sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
 		<!-- AZURE -->
-		<spring-cloud-azure-dependencies.version>7.6.0</spring-cloud-azure-dependencies.version>
+		<spring-cloud-azure.version>7.6.0</spring-cloud-azure.version>
 		<azure-functions-maven-plugin.version>1.42.0</azure-functions-maven-plugin.version>
 		<!-- OTHERS -->
 		<lombok.version>1.18.48</lombok.version>
@@ -112,21 +113,12 @@
 		<!-- Autoconfigures a BlobServiceClient bean from spring.cloud.azure.storage.blob.*
 		     (application.yml): account-name + this Web App's managed identity in prod,
 		     a plain connection-string against local Azurite (docker-compose.yml) in dev.
-		     Version pinned explicitly to match spring-cloud-azure-dependencies below rather
-		     than relying on it: that BOM is imported as a plain dependency here, not inside
-		     dependencyManagement, where scope=import normally has no effect. Left as-is
-		     (pre-existing, unrelated to this change) rather than restructured. -->
+		     The only Spring Cloud Azure artifact here, so its version is set directly rather
+		     than through the spring-cloud-azure-dependencies BOM. -->
 		<dependency>
 			<groupId>com.azure.spring</groupId>
 			<artifactId>spring-cloud-azure-starter-storage-blob</artifactId>
-			<version>${spring-cloud-azure-dependencies.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>com.azure.spring</groupId>
-			<artifactId>spring-cloud-azure-dependencies</artifactId>
-			<version>${spring-cloud-azure-dependencies.version}</version>
-			<type>pom</type>
-			<scope>import</scope>
+			<version>${spring-cloud-azure.version}</version>
 		</dependency>
 	</dependencies>
 
@@ -140,7 +132,38 @@
 				</includes>
 			</resource>
 		</resources>
+		<pluginManagement>
+			<plugins>
+				<!-- Called from the command line by sonar.yml: pinned here, where Dependabot sees it. -->
+				<plugin>
+					<groupId>org.sonarsource.scanner.maven</groupId>
+					<artifactId>sonar-maven-plugin</artifactId>
+					<version>${sonar-maven-plugin.version}</version>
+				</plugin>
+			</plugins>
+		</pluginManagement>
 		<plugins>
+			<!-- Mockito as a declared agent: future JDKs refuse the one it otherwise attaches to the
+			     running tests. The goal below gives the path of each dependency as a property;
+			     @{argLine} keeps the agent of JaCoCo. -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<executions>
+					<execution>
+						<goals>
+							<goal>properties</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar} -Xshare:off</argLine>
+				</configuration>
+			</plugin>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
