@@ -35,3 +35,7 @@ build/
 ### Python (scripts/import_az104_review_questions.py) ###
 __pycache__/
 *.pyc
+
+### Claude Code ###
+.claude/*
+!.claude/settings.json
