@@ -8,7 +8,7 @@ certifications need no schema change, see "Data model" below).
 ![Maven](https://img.shields.io/badge/Maven-C71A36?logo=apachemaven&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-DC382D?logo=redis&logoColor=white)
-<!-- deps-badge --> ![Dependencies](https://img.shields.io/badge/dependencies-not_yet_updated-lightgrey)
+[![Dependencies](https://img.shields.io/github/last-commit/alderichoarau/azure-quiz-backend/main?path=pom.xml&label=dependencies%20updated&color=brightgreen)](https://github.com/alderichoarau/azure-quiz-backend/commits/main/pom.xml)
 
 ## Analysis
 
